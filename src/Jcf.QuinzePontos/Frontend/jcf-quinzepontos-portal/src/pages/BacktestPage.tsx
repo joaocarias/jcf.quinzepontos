@@ -1,7 +1,8 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { ResultadoBacktest } from '../components/ResultadoBacktest'
 import { Volante } from '../components/Volante'
 import { useAuth } from '../lib/auth'
+import { buscarConcursos } from '../lib/concursos'
 import { SessaoExpiradaError } from '../lib/erros'
 import { inteiro } from '../lib/formatos'
 import {
@@ -29,12 +30,34 @@ function instrucao(marcadas: number) {
 export default function BacktestPage() {
   const { session, signOut } = useAuth()
   const [marcadas, setMarcadas] = useState<ReadonlySet<number>>(new Set())
-  const [periodo, setPeriodo] = useState({ concursoInicial: '', concursoFinal: '', dataInicial: '', dataFinal: '' })
+  const [periodo, setPeriodo] = useState({ concursoInicial: '1', concursoFinal: '', dataInicial: '', dataFinal: '' })
   const [simulacao, setSimulacao] = useState<Simulacao | null>(null)
   const [erro, setErro] = useState<string | null>(null)
   const [simulando, setSimulando] = useState(false)
 
   const completa = marcadas.size >= MINIMO_DEZENAS
+  const token = session?.token
+
+  // A lista vem do mais recente ao mais antigo: o primeiro item é o último concurso cadastrado.
+  useEffect(() => {
+    if (!token) return
+    const controller = new AbortController()
+
+    buscarConcursos(token, 1, { numero: '', de: '', ate: '' }, controller.signal)
+      .then(({ itens }) => {
+        const ultimo = itens[0]?.numero
+        // Não sobrescreve o que já tiver sido digitado enquanto a resposta não chegava.
+        if (ultimo) setPeriodo((atual) => ({ ...atual, concursoFinal: atual.concursoFinal || String(ultimo) }))
+      })
+      .catch((falha) => {
+        // Sem o último concurso o campo fica em branco, que também simula até o fim.
+        if (!controller.signal.aborted && falha instanceof SessaoExpiradaError) signOut()
+      })
+
+    return () => controller.abort()
+    // signOut muda de identidade junto com a sessão, que já está representada pelo token
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [token])
 
   const alternar = (dezena: number) =>
     setMarcadas((atuais) => {
@@ -109,7 +132,7 @@ export default function BacktestPage() {
 
           <fieldset className="space-y-3">
             <legend className={rotulo}>Período</legend>
-            <p className="text-xs text-ink-tertiary">Deixe em branco para usar todos os concursos coletados.</p>
+            <p className="text-xs text-ink-tertiary">Vem com todos os concursos coletados. Ajuste o intervalo ou filtre por data.</p>
             <div className="grid grid-cols-2 gap-3">
               <label className="space-y-1.5 text-xs text-ink-tertiary">
                 <span>Do concurso</span>

@@ -38,6 +38,11 @@ Cada token do Tailwind aponta pra uma CSS custom property (`var(--color-x)`, def
 Nunca usar hex fora dessa lista — tudo mapeia pra esses tokens. Ao adicionar um token novo, sempre
 definir os dois valores (escuro e claro) em `src/index.css`, nunca só um.
 
+### Cores de acerto
+
+Destacam a faixa atingida num resultado (token `acerto-N`, igual nos dois temas, com texto próprio):
+15 verde forte, 14 verde mais fraco, 13 amarelo claro, 12 cinza claro. 11 acertos fica sem cor.
+
 ## Modo claro/escuro
 
 - **Mecanismo:** classe `light` na tag `<html>` (ausência da classe = escuro, que é o tema default

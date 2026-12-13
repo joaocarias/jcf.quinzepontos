@@ -10,6 +10,22 @@ const rotulo = 'text-xs font-medium uppercase tracking-wide text-ink-tertiary'
 const botao =
   'rounded-md border border-hairline px-3 py-1.5 text-xs font-medium text-ink-secondary transition-colors hover:border-hairline-strong hover:text-ink focus-visible:border-selo focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40'
 
+const COR_ACERTOS: Record<number, string> = {
+  15: 'bg-acerto-15 text-white',
+  14: 'bg-acerto-14 text-[#0B2915]',
+  13: 'bg-acerto-13 text-[#3D2E00]',
+  12: 'bg-acerto-12 text-[#1F1D1B]',
+}
+
+/** Destaca a faixa de acerto. A de 11, a mais comum, fica sem cor. */
+function Destaque({ acertos, children }: { acertos: number; children: ReactNode }) {
+  return (
+    <span className={`inline-block min-w-8 rounded-md px-2 py-0.5 text-center font-medium ${COR_ACERTOS[acertos] ?? ''}`}>
+      {children}
+    </span>
+  )
+}
+
 function Montante({ nome, children }: { nome: string; children: ReactNode }) {
   return (
     <div className="bg-surface p-4">
@@ -68,7 +84,10 @@ export function ResultadoBacktest({ simulacao }: { simulacao: Simulacao }) {
           <tbody>
             {resultado.faixas.map((faixa) => (
               <tr key={faixa.acertos} className="border-b border-hairline-subtle last:border-0">
-                <td className="px-4 py-2">{faixa.acertos} acertos</td>
+                <td className="px-4 py-2">
+                  {/* Só ganha cor a faixa que a aposta de fato atingiu. */}
+                  <Destaque acertos={faixa.cotas > 0 ? faixa.acertos : 0}>{faixa.acertos} acertos</Destaque>
+                </td>
                 <td className="tabular px-4 py-2 text-right font-mono">{inteiro.format(faixa.concursos)}</td>
                 <td className="tabular px-4 py-2 text-right font-mono">{inteiro.format(faixa.cotas)}</td>
               </tr>
@@ -132,7 +151,9 @@ export function ResultadoBacktest({ simulacao }: { simulacao: Simulacao }) {
                     <td className="tabular px-4 py-2 font-mono text-ink-secondary">
                       {data.format(new Date(premiado.data))}
                     </td>
-                    <td className="tabular px-4 py-2 text-right font-mono">{premiado.acertos}</td>
+                    <td className="tabular px-4 py-2 text-right font-mono">
+                      <Destaque acertos={premiado.acertos}>{premiado.acertos}</Destaque>
+                    </td>
                     <td className="tabular px-4 py-2 text-right font-mono">{moeda.format(premiado.valorRecebido)}</td>
                   </tr>
                 ))}

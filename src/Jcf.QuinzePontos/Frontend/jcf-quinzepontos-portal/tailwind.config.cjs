@@ -42,6 +42,12 @@ module.exports = {
           DEFAULT: 'var(--color-success)',
           soft: 'var(--color-success-soft)',
         },
+        acerto: {
+          15: 'var(--color-acerto-15)',
+          14: 'var(--color-acerto-14)',
+          13: 'var(--color-acerto-13)',
+          12: 'var(--color-acerto-12)',
+        },
       },
       boxShadow: {
         none: 'none',

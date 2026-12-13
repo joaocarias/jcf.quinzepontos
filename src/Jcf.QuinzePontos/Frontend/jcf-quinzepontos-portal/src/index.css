@@ -35,6 +35,11 @@
   --color-success-soft: rgba(76, 175, 125, 0.12);
 
   --color-scrollbar-thumb: #3A3444;
+
+  --color-acerto-15: #15803D;
+  --color-acerto-14: #6EC48C;
+  --color-acerto-13: #FDE68A;
+  --color-acerto-12: #D6D3D1;
 }
 
 :root.light {
