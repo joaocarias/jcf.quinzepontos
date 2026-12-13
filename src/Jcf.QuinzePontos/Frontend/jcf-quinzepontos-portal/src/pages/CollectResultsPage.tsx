@@ -13,18 +13,25 @@ function descreverTotal(total: number, filtrado: boolean) {
   return `${nome} ${total === 1 ? estado : `${estado}s`}`
 }
 
-function QuinzePontos({ concurso }: { concurso: Concurso }) {
-  if (concurso.ganhadores15 === null) return <span className="text-ink-muted">—</span>
+// Na numeração da Caixa, a faixa 1 é a de 15 acertos e a faixa 5 a de 11.
+const ACERTOS = [15, 14, 13, 12, 11]
+const faixaDe = (acertos: number) => 16 - acertos
 
-  if (concurso.ganhadores15 === 0) {
+function Premio({ concurso, acertos }: { concurso: Concurso; acertos: number }) {
+  const premio = concurso.faixas.find((item) => item.faixa === faixaDe(acertos))
+
+  if (!premio) return <span className="text-ink-muted">—</span>
+
+  // Só o prêmio principal acumula.
+  if (acertos === 15 && premio.ganhadores === 0) {
     return <span className="rounded-md bg-brass-soft px-2 py-0.5 text-xs font-medium text-brass">Acumulou</span>
   }
 
   return (
     <>
-      <p className="tabular font-mono text-sm text-ink">{moeda.format(concurso.premio15 ?? 0)}</p>
+      <p className="tabular font-mono text-xs text-ink">{moeda.format(premio.valorPremio)}</p>
       <p className="text-xs text-ink-tertiary">
-        {inteiro.format(concurso.ganhadores15)} {concurso.ganhadores15 === 1 ? 'ganhador' : 'ganhadores'}
+        {inteiro.format(premio.ganhadores)} {premio.ganhadores === 1 ? 'ganhador' : 'ganhadores'}
       </p>
     </>
   )
@@ -166,11 +173,14 @@ export default function CollectResultsPage() {
             <table className="w-full border-collapse text-left text-sm">
               <thead>
                 <tr className="border-b border-hairline text-xs uppercase tracking-wide text-ink-tertiary">
-                  <th className="px-4 py-3 font-medium">Concurso</th>
-                  <th className="px-4 py-3 font-medium">Sorteio</th>
-                  <th className="px-4 py-3 font-medium">Dezenas</th>
-                  <th className="px-4 py-3 text-right font-medium">15 acertos</th>
-                  <th className="px-4 py-3 text-right font-medium">Arrecadado</th>
+                  <th className="px-2 py-3 font-medium">Concurso</th>
+                  <th className="px-2 py-3 font-medium">Sorteio</th>
+                  <th className="px-2 py-3 font-medium">Dezenas</th>
+                  {ACERTOS.map((acertos) => (
+                    <th key={acertos} className="whitespace-nowrap px-2 py-3 text-right font-medium">
+                      {acertos} acertos
+                    </th>
+                  ))}
                 </tr>
               </thead>
               <tbody>
@@ -180,7 +190,7 @@ export default function CollectResultsPage() {
                     onClick={() => setSelecionado(concurso.numero)}
                     className="cursor-pointer border-b border-hairline-subtle last:border-0 hover:bg-overlay"
                   >
-                    <td className="tabular px-4 py-2.5 font-mono font-medium">
+                    <td className="tabular px-2 py-2.5 font-mono font-medium">
                       {/* O botão dá acesso por teclado; o clique dele sobe até a linha. */}
                       <button
                         type="button"
@@ -190,18 +200,17 @@ export default function CollectResultsPage() {
                         {concurso.numero}
                       </button>
                     </td>
-                    <td className="tabular px-4 py-2.5 font-mono text-ink-secondary">
+                    <td className="tabular px-2 py-2.5 font-mono text-ink-secondary">
                       {data.format(new Date(concurso.dataApuracao))}
                     </td>
-                    <td className="px-4 py-2.5">
+                    <td className="px-2 py-2.5">
                       <Dezenas numeros={concurso.dezenas} />
                     </td>
-                    <td className="whitespace-nowrap px-4 py-2.5 text-right">
-                      <QuinzePontos concurso={concurso} />
-                    </td>
-                    <td className="tabular whitespace-nowrap px-4 py-2.5 text-right font-mono text-ink-secondary">
-                      {concurso.valorArrecadado === null ? '—' : moeda.format(concurso.valorArrecadado)}
-                    </td>
+                    {ACERTOS.map((acertos) => (
+                      <td key={acertos} className="whitespace-nowrap px-2 py-2.5 text-right">
+                        <Premio concurso={concurso} acertos={acertos} />
+                      </td>
+                    ))}
                   </tr>
                 ))}
               </tbody>

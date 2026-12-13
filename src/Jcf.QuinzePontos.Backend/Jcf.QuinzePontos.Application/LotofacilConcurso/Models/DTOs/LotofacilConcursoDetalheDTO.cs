@@ -1,6 +1,6 @@
 namespace Jcf.QuinzePontos.Application.LotofacilConcurso.Models.DTOs
 {
-    public record LotofacilFaixaDTO(string Descricao, int Ganhadores, decimal ValorPremio);
+    public record LotofacilFaixaDTO(int Faixa, string Descricao, int Ganhadores, decimal ValorPremio);
 
     public record LotofacilLocalGanhadorDTO(string Uf, string Municipio, int Ganhadores);
 
@@ -38,10 +38,7 @@ namespace Jcf.QuinzePontos.Application.LotofacilConcurso.Models.DTOs
                 concurso.ValorEstimadoProximoConcurso,
                 concurso.ValorAcumuladoProximoConcurso,
                 concurso.ValorAcumuladoConcursoEspecial,
-                [.. concurso.Rateios
-                    .OrderBy(r => r.Faixa)
-                    .Select(r => new LotofacilFaixaDTO(
-                        r.DescricaoFaixa ?? string.Empty, r.NumeroDeGanhadores ?? 0, r.ValorPremio ?? 0))],
+                resumo.Faixas,
                 [.. concurso.GanhadoresUF
                     .OrderByDescending(g => g.Ganhadores)
                     .ThenBy(g => g.UF)

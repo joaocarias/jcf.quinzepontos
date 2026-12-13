@@ -6,7 +6,7 @@ namespace Jcf.QuinzePontos.Tests.Application
     public class LotofacilConcursoPaginaTests
     {
         [Fact]
-        public void From_OrdenaDezenas_E_UsaRateioDaFaixaDe15Acertos()
+        public void From_OrdenaDezenas_E_Faixas()
         {
             var concurso = new LotofacilConcurso();
             concurso.SetRelations(
@@ -17,8 +17,9 @@ namespace Jcf.QuinzePontos.Tests.Application
             var resumo = LotofacilConcursoResumoDTO.From(concurso);
 
             Assert.Equal(Enumerable.Range(1, 15), resumo.Dezenas);
-            Assert.Equal(2, resumo.Ganhadores15);
-            Assert.Equal(900000m, resumo.Premio15);
+            Assert.Equal([1, 2], resumo.Faixas.Select(f => f.Faixa));
+            Assert.Equal(2, resumo.Faixas[0].Ganhadores);
+            Assert.Equal(900000m, resumo.Faixas[0].ValorPremio);
         }
 
         [Fact]
@@ -27,8 +28,7 @@ namespace Jcf.QuinzePontos.Tests.Application
             var resumo = LotofacilConcursoResumoDTO.From(new LotofacilConcurso());
 
             Assert.Empty(resumo.Dezenas);
-            Assert.Null(resumo.Ganhadores15);
-            Assert.Null(resumo.Premio15);
+            Assert.Empty(resumo.Faixas);
         }
     }
 }

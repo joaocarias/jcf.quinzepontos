@@ -1,8 +1,8 @@
 export function Dezenas({ numeros, grande = false }: { numeros: number[]; grande?: boolean }) {
-  const tamanho = grande ? 'h-9 w-9 text-sm' : 'h-6 w-6 text-[11px]'
+  const tamanho = grande ? 'h-9 w-9 text-sm' : 'h-5 w-5 text-[10px]'
 
   return (
-    <ul className={grande ? 'grid w-fit grid-cols-5 gap-2' : 'flex gap-1'}>
+    <ul className={grande ? 'grid w-fit grid-cols-5 gap-2' : 'grid w-max grid-cols-[repeat(8,1.25rem)] gap-0.5'}>
       {numeros.map((numero) => (
         <li
           key={numero}

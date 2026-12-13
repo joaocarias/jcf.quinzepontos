@@ -6,9 +6,14 @@ export interface Concurso {
   numero: number
   dataApuracao: string
   dezenas: number[]
-  ganhadores15: number | null
-  premio15: number | null
-  valorArrecadado: number | null
+  faixas: Faixa[]
+}
+
+export interface Faixa {
+  faixa: number
+  descricao: string
+  ganhadores: number
+  valorPremio: number
 }
 
 export interface PaginaConcursos {
@@ -37,7 +42,7 @@ export interface ConcursoDetalhe {
   valorEstimadoProximoConcurso: number | null
   valorAcumuladoProximoConcurso: number | null
   valorAcumuladoConcursoEspecial: number | null
-  faixas: { descricao: string; ganhadores: number; valorPremio: number }[]
+  faixas: Faixa[]
   locaisGanhadores: { uf: string; municipio: string; ganhadores: number }[]
 }
 
