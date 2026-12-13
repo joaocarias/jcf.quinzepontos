@@ -1,3 +1,4 @@
+import { Icone } from './Icone'
 import { Seal } from './Seal'
 import { RoleBadge } from './RoleBadge'
 import { ThemeToggle } from './ThemeToggle'
@@ -23,8 +24,9 @@ export function Topbar() {
         <button
           type="button"
           onClick={signOut}
-          className="rounded-md border border-hairline px-3 py-1.5 text-xs font-medium text-ink-secondary transition-colors hover:border-hairline-strong hover:text-ink"
+          className="flex items-center gap-1.5 rounded-md border border-hairline px-3 py-1.5 text-xs font-medium text-ink-secondary transition-colors hover:border-hairline-strong hover:text-ink"
         >
+          <Icone nome="sair" tamanho={14} />
           Sair
         </button>
       </div>

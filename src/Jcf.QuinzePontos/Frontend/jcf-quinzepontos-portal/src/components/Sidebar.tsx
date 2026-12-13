@@ -1,40 +1,47 @@
 import { useState } from 'react'
 import { NavLink } from 'react-router-dom'
 import { useAuth } from '../lib/auth'
+import { Icone, type NomeIcone } from './Icone'
 
 interface NavLinkItem {
   label: string
   path: string
+  icone: NomeIcone
   adminOnly?: boolean
 }
 
 interface NavGroupItem {
   label: string
+  icone: NomeIcone
   adminOnly?: boolean
   items: NavLinkItem[]
 }
 
-const NAV_LINKS: NavLinkItem[] = [{ label: 'Home', path: '/' }]
+const NAV_LINKS: NavLinkItem[] = [{ label: 'Home', path: '/', icone: 'inicio' }]
 
 const NAV_GROUPS: NavGroupItem[] = [
   {
     label: 'Concurso',
-    items: [{ label: 'Resultados', path: '/concurso/resultados' }],
+    icone: 'concurso',
+    items: [{ label: 'Resultados', path: '/concurso/resultados', icone: 'resultados' }],
   },
   {
     label: 'Simulador',
-    items: [{ label: 'Backtest de Apostas', path: '/simulador/backtest' }],
+    icone: 'simulador',
+    items: [{ label: 'Backtest de Apostas', path: '/simulador/backtest', icone: 'backtest' }],
   },
   {
     label: 'Configurações',
-    items: [{ label: 'Usuários', path: '/configuracoes/usuarios', adminOnly: true }],
+    icone: 'configuracoes',
+    items: [{ label: 'Usuários', path: '/configuracoes/usuarios', adminOnly: true, icone: 'usuarios' }],
   },
   {
     label: 'Sistemas',
+    icone: 'sistemas',
     adminOnly: true,
     items: [
-      { label: 'Coleta de Resultado', path: '/sistemas/coleta-resultado' },
-      { label: 'Coleta de Estatísticas', path: '/sistemas/coleta-estatisticas' },
+      { label: 'Coleta de Resultado', path: '/sistemas/coleta-resultado', icone: 'coleta' },
+      { label: 'Coleta de Estatísticas', path: '/sistemas/coleta-estatisticas', icone: 'estatisticas' },
     ],
   },
 ]
@@ -58,7 +65,7 @@ function ChevronIcon({ open }: { open: boolean }) {
 }
 
 function linkClasses({ isActive }: { isActive: boolean }) {
-  return `block rounded-md px-3 py-2 text-sm transition-colors ${
+  return `flex items-center gap-2.5 rounded-md px-3 py-2 text-sm transition-colors ${
     isActive ? 'bg-overlay font-medium text-selo' : 'text-ink-secondary hover:bg-overlay hover:text-ink'
   }`
 }
@@ -81,6 +88,7 @@ export function Sidebar() {
         {NAV_LINKS.map((link) => (
           <li key={link.path}>
             <NavLink to={link.path} end className={linkClasses}>
+              <Icone nome={link.icone} />
               {link.label}
             </NavLink>
           </li>
@@ -100,7 +108,10 @@ export function Sidebar() {
               onClick={() => toggleGroup(group.label)}
               className="flex w-full items-center justify-between rounded-md px-3 py-2 text-xs font-medium uppercase tracking-wide text-ink-tertiary transition-colors hover:text-ink-secondary"
             >
-              {group.label}
+              <span className="flex items-center gap-2.5">
+                <Icone nome={group.icone} />
+                {group.label}
+              </span>
               <ChevronIcon open={isOpen} />
             </button>
 
@@ -109,7 +120,11 @@ export function Sidebar() {
                 {items.map((item) => (
                   <li key={item.path}>
                     <NavLink to={item.path} className={linkClasses}>
-                      <span className="pl-3">{item.label}</span>
+                      {/* O recuo marca o submenu. */}
+                      <span className="ml-3 flex items-center gap-2.5">
+                        <Icone nome={item.icone} />
+                        {item.label}
+                      </span>
                     </NavLink>
                   </li>
                 ))}
