@@ -1,3 +1,5 @@
+import { SessaoExpiradaError } from './erros'
+
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL
 
 export const TAMANHO_PAGINA = 50
@@ -46,7 +48,7 @@ export interface ConcursoDetalhe {
   locaisGanhadores: { uf: string; municipio: string; ganhadores: number }[]
 }
 
-export class SessaoExpiradaError extends Error {}
+export { SessaoExpiradaError }
 
 export async function buscarConcurso(token: string, numero: number, signal?: AbortSignal): Promise<ConcursoDetalhe> {
   const response = await fetch(`${API_BASE_URL}/api/lotofacil/concursos/${numero}`, {

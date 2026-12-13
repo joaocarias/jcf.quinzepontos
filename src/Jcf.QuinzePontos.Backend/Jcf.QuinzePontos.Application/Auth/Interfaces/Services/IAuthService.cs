@@ -6,5 +6,6 @@ namespace Jcf.QuinzePontos.Application.Auth.Interfaces.Services
     {
         Task<AuthResultDTO> RegisterAsync(RegisterUserDTO dto, Guid? createdByUserId);
         Task<AuthResultDTO> LoginAsync(LoginDTO dto);
+        Task<IReadOnlyList<UserListItemDTO>> GetUsersAsync();
     }
 }

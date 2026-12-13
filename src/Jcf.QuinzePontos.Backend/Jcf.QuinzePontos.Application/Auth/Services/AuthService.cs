@@ -6,6 +6,7 @@ using Jcf.QuinzePontos.Application.Auth.Models.DTOs;
 using Jcf.QuinzePontos.Application.Auth.Options;
 using Jcf.QuinzePontos.Domain.Entities;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
@@ -91,6 +92,26 @@ namespace Jcf.QuinzePontos.Application.Auth.Services
                 Email = user.Email,
                 Roles = [.. roles]
             };
+        }
+
+        public async Task<IReadOnlyList<UserListItemDTO>> GetUsersAsync()
+        {
+            var users = await _userManager.Users
+                .AsNoTracking()
+                .OrderBy(u => u.FullName)
+                .ToListAsync();
+
+            // Uma consulta de roles por usuário: aceitável para o volume de um portal administrativo.
+            var result = new List<UserListItemDTO>(users.Count);
+            foreach (var user in users)
+            {
+                var roles = await _userManager.GetRolesAsync(user);
+                result.Add(new UserListItemDTO(
+                    user.Id, user.FullName, user.Email ?? string.Empty, user.PhoneNumber,
+                    [.. roles], user.IsActive, user.CreatedAt));
+            }
+
+            return result;
         }
 
         private (string Token, DateTime ExpiresAt) GenerateJwtToken(ApplicationUser user, IEnumerable<string> roles)
