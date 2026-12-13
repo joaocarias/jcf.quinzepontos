@@ -18,7 +18,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Jcf.QuinzePontos.infrastructure\Jcf.QuinzePontos.Infrastructure.csproj" />
+    <ProjectReference Include="..\Jcf.QuinzePontos.infrastructure\Jcf.QuinzePontos.infrastructure.csproj" />
     <ProjectReference Include="..\Jcf.QuinzePontos.Application\Jcf.QuinzePontos.Application.csproj" />
   </ItemGroup>
 
