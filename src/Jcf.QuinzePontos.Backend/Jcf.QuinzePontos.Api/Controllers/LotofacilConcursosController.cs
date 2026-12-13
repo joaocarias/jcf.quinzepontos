@@ -8,7 +8,7 @@ namespace Jcf.QuinzePontos.Api.Controllers
 {
     [ApiController]
     [Route("api/lotofacil/concursos")]
-    [Authorize(Roles = Roles.Admin)]
+    [Authorize(Roles = Roles.Admin + "," + Roles.Basic)]
     public class LotofacilConcursosController : ControllerBase
     {
         private readonly ILotofacilConcursoService _service;

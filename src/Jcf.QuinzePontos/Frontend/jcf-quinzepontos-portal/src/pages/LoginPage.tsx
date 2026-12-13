@@ -84,26 +84,26 @@ export default function LoginPage() {
           <Seal tone="brass" size={56} />
           <div>
             <p className="font-display text-lg font-semibold tracking-wide">JCF QUINZE PONTOS</p>
-            <p className="text-sm text-ink-secondary">Painel administrativo</p>
+            <p className="text-sm text-ink-secondary">Portal de concursos</p>
           </div>
         </div>
 
         <div className="max-w-sm space-y-5">
           <p className="font-display text-2xl leading-snug text-ink">
-            Registro oficial de concursos, usuários e acessos da operação.
+            Registro oficial dos concursos da Lotofácil.
           </p>
           <ul className="space-y-3 text-sm text-ink-secondary">
             <li className="flex items-center gap-3">
               <span className="h-1.5 w-1.5 rounded-full bg-brass" />
-              Acompanhamento de concursos e estatísticas por número
+              Resultados do mais recente ao mais antigo
             </li>
             <li className="flex items-center gap-3">
               <span className="h-1.5 w-1.5 rounded-full bg-brass" />
-              Controle de usuários e níveis de acesso
+              Busca por número do concurso ou período
             </li>
             <li className="flex items-center gap-3">
               <span className="h-1.5 w-1.5 rounded-full bg-brass" />
-              Auditoria de quem criou e alterou cada registro
+              Dezenas, ganhadores e rateio de cada concurso
             </li>
           </ul>
         </div>
@@ -117,12 +117,12 @@ export default function LoginPage() {
             <Seal tone="brass" size={40} />
             <div>
               <p className="font-display text-base font-semibold tracking-wide">JCF QUINZE PONTOS</p>
-              <p className="text-xs text-ink-secondary">Painel administrativo</p>
+              <p className="text-xs text-ink-secondary">Portal de concursos</p>
             </div>
           </div>
 
           <div className="rounded-lg border border-hairline bg-surface p-8">
-            <h1 className="font-display text-2xl font-semibold text-ink">Acesso administrativo</h1>
+            <h1 className="font-display text-2xl font-semibold text-ink">Acesso ao portal</h1>
             <p className="mt-1.5 text-sm text-ink-secondary">Entre com suas credenciais para continuar.</p>
 
             <form className="mt-7 space-y-5" onSubmit={handleSubmit} noValidate>
@@ -191,7 +191,7 @@ export default function LoginPage() {
             </form>
           </div>
 
-          <p className="mt-6 text-center text-xs text-ink-muted">Acesso restrito a administradores autorizados.</p>
+          <p className="mt-6 text-center text-xs text-ink-muted">Acesso restrito a usuários autorizados.</p>
         </div>
       </main>
     </div>

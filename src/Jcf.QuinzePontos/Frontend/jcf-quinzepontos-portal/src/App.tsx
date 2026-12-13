@@ -4,7 +4,7 @@ import { AppLayout } from './layouts/AppLayout'
 import LoginPage from './pages/LoginPage'
 import HomePage from './pages/HomePage'
 import UsersPage from './pages/UsersPage'
-import CollectResultsPage from './pages/CollectResultsPage'
+import ConcursosPage from './pages/ConcursosPage'
 import CollectStatsPage from './pages/CollectStatsPage'
 
 export default function App() {
@@ -20,6 +20,7 @@ export default function App() {
           }
         >
           <Route path="/" element={<HomePage />} />
+          <Route path="/concurso/resultados" element={<ConcursosPage key="resultados" titulo="Resultados" />} />
           <Route
             path="/configuracoes/usuarios"
             element={
@@ -32,7 +33,7 @@ export default function App() {
             path="/sistemas/coleta-resultado"
             element={
               <RequireAdmin>
-                <CollectResultsPage />
+                <ConcursosPage key="coleta" titulo="Coleta de Resultado" />
               </RequireAdmin>
             }
           />

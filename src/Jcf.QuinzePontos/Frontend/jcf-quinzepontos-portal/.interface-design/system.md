@@ -107,5 +107,5 @@ Reusar o componente `<Seal />` sempre que precisar desse selo — não recriar o
 ## Microcopy
 
 Tom institucional/auditoria, não "amigável SaaS": "Acesso restrito. Uso monitorado.",
-"Acesso restrito a administradores autorizados." — reforça o registro/controle de acesso, não
+"Acesso restrito a usuários autorizados." — reforça o registro/controle de acesso, não
 inventar tom de boas-vindas caloroso.

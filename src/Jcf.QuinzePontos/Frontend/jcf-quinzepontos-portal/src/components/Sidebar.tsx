@@ -18,6 +18,10 @@ const NAV_LINKS: NavLinkItem[] = [{ label: 'Home', path: '/' }]
 
 const NAV_GROUPS: NavGroupItem[] = [
   {
+    label: 'Concurso',
+    items: [{ label: 'Resultados', path: '/concurso/resultados' }],
+  },
+  {
     label: 'Configurações',
     items: [{ label: 'Usuários', path: '/configuracoes/usuarios', adminOnly: true }],
   },

@@ -74,7 +74,7 @@ function Paginacao({
   )
 }
 
-export default function CollectResultsPage() {
+export default function ConcursosPage({ titulo }: { titulo: string }) {
   const { session, signOut } = useAuth()
   const [searchParams, setSearchParams] = useSearchParams()
   const pagina = Math.max(1, Math.trunc(Number(searchParams.get('pagina'))) || 1)
@@ -137,7 +137,7 @@ export default function CollectResultsPage() {
     <div className="space-y-5">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-display text-xl font-semibold">Coleta de Resultado</h1>
+          <h1 className="font-display text-xl font-semibold">{titulo}</h1>
           <p className="mt-1 text-sm text-ink-secondary">
             {dados
               ? `${inteiro.format(dados.total)} ${descreverTotal(dados.total, filtrado)}, do mais recente ao mais antigo.`
