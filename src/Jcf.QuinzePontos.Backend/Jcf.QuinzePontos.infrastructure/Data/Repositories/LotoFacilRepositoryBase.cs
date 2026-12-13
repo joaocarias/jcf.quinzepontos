@@ -54,10 +54,11 @@ namespace Jcf.QuinzePontos.Infrastructure.Data.Repositories
 
         private protected async Task<TResult> ExecuteQueryAsync<TResult>(
             string query,
-            Func<SqlMapper.GridReader, Task<TResult>> map)
+            Func<SqlMapper.GridReader, Task<TResult>> map,
+            object? parameters = null)
         {
             using var multi = await _appDapperContext.Connection
-                .QueryMultipleAsync(query);
+                .QueryMultipleAsync(query, parameters);
 
             return await map(multi);
         }

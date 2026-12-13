@@ -1,4 +1,5 @@
 ﻿using Jcf.QuinzePontos.Domain.Entities;
+using Jcf.QuinzePontos.Domain.Filters;
 using Jcf.QuinzePontos.Domain.Interfaces.Repositories;
 using Jcf.QuinzePontos.infrastructure.Data.Queries.LotofacilConcurso;
 using Jcf.QuinzePontos.Infrastructure.Data.Contexts;
@@ -32,17 +33,48 @@ namespace Jcf.QuinzePontos.Infrastructure.Data.Repositories
             });            
         }
 
-        public async Task<IEnumerable<LotofacilConcurso>> GetListAsync(int limit = 10, int start = 0)
+        public async Task<LotofacilConcurso?> GetByNumeroAsync(int numero)
         {
-            try
+            return await ExecuteQueryAsync(SqlGet._BY_NUMERO_, async multi =>
             {
-                return Enumerable.Empty<LotofacilConcurso>();
-            }
-            catch (Exception ex)
+                var concurso = await multi.ReadFirstOrDefaultAsync<LotofacilConcurso>();
+                if (concurso == null)
+                    return null;
+
+                var dezenas = await multi.ReadFirstOrDefaultAsync<LotofacilDezenas>();
+                var rateios = (await multi.ReadAsync<LotofacilRateio>()).ToList();
+                var ganhadores = (await multi.ReadAsync<LotofacilGanhadorUF>()).ToList();
+
+                concurso.SetRelations(dezenas, rateios, ganhadores);
+
+                return concurso;
+            }, new { Numero = numero });
+        }
+
+        public async Task<(IReadOnlyList<LotofacilConcurso> Itens, int Total)> GetListAsync(
+            LotofacilConcursoFiltro filtro, int limit = 10, int start = 0)
+        {
+            var parametros = new
             {
-                _logger.LogError(ex.Message);
-                return Enumerable.Empty<LotofacilConcurso>();
-            }
+                filtro.Numero,
+                filtro.DataInicial,
+                filtro.DataLimite,
+                Limit = limit,
+                Start = start
+            };
+
+            return await ExecuteQueryAsync<(IReadOnlyList<LotofacilConcurso>, int)>(SqlGet._LIST_, async multi =>
+            {
+                var total = await multi.ReadSingleAsync<int>();
+                var concursos = (await multi.ReadAsync<LotofacilConcurso>()).ToList();
+                var dezenas = (await multi.ReadAsync<LotofacilDezenas>()).ToLookup(x => x.LotofacilConcursoId);
+                var rateios = (await multi.ReadAsync<LotofacilRateio>()).ToLookup(x => x.LotofacilConcursoId);
+
+                foreach (var concurso in concursos)
+                    concurso.SetRelations(dezenas[concurso.Id].FirstOrDefault(), rateios[concurso.Id].ToList(), []);
+
+                return (concursos, total);
+            }, parametros);
         }
     }
 }

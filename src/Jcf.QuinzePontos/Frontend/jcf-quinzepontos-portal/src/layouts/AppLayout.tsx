@@ -8,7 +8,7 @@ export function AppLayout() {
       <Topbar />
       <div className="flex">
         <Sidebar />
-        <main className="flex-1 p-8">
+        <main className="min-w-0 flex-1 p-8">
           <Outlet />
         </main>
       </div>

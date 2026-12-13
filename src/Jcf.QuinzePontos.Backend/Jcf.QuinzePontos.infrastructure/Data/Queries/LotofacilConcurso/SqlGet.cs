@@ -28,5 +28,49 @@
                                     LIMIT 1
                                 );
                             ";
+
+        public const string _BY_NUMERO_ = @"
+                                SELECT * FROM loto_facil.""Concursos""
+                                WHERE ""Numero"" = @Numero;
+
+                                SELECT d.* FROM loto_facil.""Dezenas"" d
+                                JOIN loto_facil.""Concursos"" c ON c.""Id"" = d.""LotofacilConcursoId""
+                                WHERE c.""Numero"" = @Numero;
+
+                                SELECT r.* FROM loto_facil.""Rateios"" r
+                                JOIN loto_facil.""Concursos"" c ON c.""Id"" = r.""LotofacilConcursoId""
+                                WHERE c.""Numero"" = @Numero;
+
+                                SELECT g.* FROM loto_facil.""GanhadoresUF"" g
+                                JOIN loto_facil.""Concursos"" c ON c.""Id"" = g.""LotofacilConcursoId""
+                                WHERE c.""Numero"" = @Numero;
+                            ";
+
+        // Os casts são necessários: o PostgreSQL não infere o tipo de um parâmetro nulo.
+        private const string _FILTRO_ = @"
+                                WHERE (@Numero::int IS NULL OR ""Numero"" = @Numero::int)
+                                  AND (@DataInicial::timestamptz IS NULL OR ""DataApuracao"" >= @DataInicial::timestamptz)
+                                  AND (@DataLimite::timestamptz IS NULL OR ""DataApuracao"" < @DataLimite::timestamptz)
+                            ";
+
+        private const string _IDS_DA_PAGINA_ = @"
+                                    SELECT ""Id"" FROM loto_facil.""Concursos""" + _FILTRO_ + @"
+                                    ORDER BY ""Numero"" DESC
+                                    LIMIT @Limit OFFSET @Start
+                            ";
+
+        public const string _LIST_ = @"
+                                SELECT COUNT(*) FROM loto_facil.""Concursos""" + _FILTRO_ + @";
+
+                                SELECT * FROM loto_facil.""Concursos""" + _FILTRO_ + @"
+                                ORDER BY ""Numero"" DESC
+                                LIMIT @Limit OFFSET @Start;
+
+                                SELECT * FROM loto_facil.""Dezenas""
+                                WHERE ""LotofacilConcursoId"" IN (" + _IDS_DA_PAGINA_ + @");
+
+                                SELECT * FROM loto_facil.""Rateios""
+                                WHERE ""LotofacilConcursoId"" IN (" + _IDS_DA_PAGINA_ + @");
+                            ";
     }
 }

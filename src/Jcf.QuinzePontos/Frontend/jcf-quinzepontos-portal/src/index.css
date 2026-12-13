@@ -3,6 +3,8 @@
 @tailwind utilities;
 
 :root {
+  color-scheme: dark;
+
   --color-canvas: #14121A;
   --color-surface: #1B1822;
   --color-overlay: #241F2D;
@@ -36,6 +38,8 @@
 }
 
 :root.light {
+  color-scheme: light;
+
   --color-canvas: #F6F3ED;
   --color-surface: #FFFFFF;
   --color-overlay: #EEE9DE;
