@@ -182,7 +182,7 @@ function Nav() {
 
         {/* links */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 32 }} className="hidden md:flex">
-          {['Início', 'Resultados', 'GitHub'].map(item => (
+          {['Início', 'Resultados'].map(item => (
             <a key={item} href="#"
               style={{ color: C.muted, fontSize: 14, fontWeight: 500, textDecoration: 'none', transition: 'color 0.2s' }}
               onMouseEnter={e => ((e.target as HTMLElement).style.color = '#fff')}
@@ -495,13 +495,6 @@ function CTA() {
               }}>
                 Ver Resultados →
               </a>
-              <a href="#" style={{
-                background: 'transparent', color: C.lavender, fontSize: 16, fontWeight: 600,
-                padding: '15px 32px', borderRadius: 11, textDecoration: 'none',
-                border: `1px solid rgba(160,79,232,0.4)`,
-              }}>
-                Ver no GitHub
-              </a>
             </div>
           </div>
         </div>
@@ -529,7 +522,7 @@ function Footer() {
           </span>
         </div>
         <p style={{ color: '#4A2880', fontSize: 13, margin: 0 }}>
-          © 2026 · Dados fornecidos pela Caixa Econômica Federal · Projeto open source
+          © 2026 · Dados fornecidos pela Caixa Econômica Federal
         </p>
       </div>
     </footer>
