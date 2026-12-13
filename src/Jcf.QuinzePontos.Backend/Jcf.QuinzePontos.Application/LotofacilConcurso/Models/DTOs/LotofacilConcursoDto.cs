@@ -39,7 +39,7 @@ namespace Jcf.QuinzePontos.Application.LotofacilConcurso.Models.DTOs
                     this.ValorArrecadado,
                     this.ValorEstimadoProximoConcurso,
                     this.ValorAcumuladoProximoConcurso,
-                    this.ValorAcumuladoProximoConcurso,
+                    this.ValorAcumuladoConcursoEspecial,
                     this.ListaDezenas.Any() ? ListaDezenas.ListIntToDeLotofacilDezenas() : null,
                     [.. this.ListaRateioPremio.Select(x => x.ToLotofacilRateio())],
                     [.. this.ListaMunicipioUFGanhadores.Select(x => x.ToLotofacilGanhadorUF())]
