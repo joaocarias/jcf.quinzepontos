@@ -16,7 +16,6 @@ namespace Jcf.QuinzePontos.Infrastructure.DependencyInjection
             services.AddDbContext<AppDbContext>(options =>
             {
                 options.UseNpgsql(configuration.GetConnectionString("DefaultConnection"));
-                options.EnableSensitiveDataLogging();
 
                 if (isDevelopment)
                 {

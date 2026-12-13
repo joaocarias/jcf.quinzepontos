@@ -14,4 +14,5 @@ RUN dotnet publish Jcf.QuinzePontos.GetResultsWorker/Jcf.QuinzePontos.GetResults
 FROM mcr.microsoft.com/dotnet/aspnet:10.0
 WORKDIR /app
 COPY --from=build /app/publish .
+USER $APP_UID
 ENTRYPOINT ["dotnet", "Jcf.QuinzePontos.GetResultsWorker.dll"]

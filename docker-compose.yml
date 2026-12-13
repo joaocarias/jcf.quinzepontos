@@ -2,11 +2,11 @@ services:
   postgres:
     image: postgres:17-alpine
     environment:
-      POSTGRES_USER: ${DB_USER}
-      POSTGRES_PASSWORD: ${DB_PASSWORD}
-      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_USER: ${DB_USER:?defina DB_USER no .env}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?defina DB_PASSWORD no .env}
+      POSTGRES_DB: ${DB_NAME:?defina DB_NAME no .env}
     ports:
-      - "5432:5432"
+      - "${BIND_ADDRESS:?defina BIND_ADDRESS no .env}:${DB_PORT:?defina DB_PORT no .env}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -20,18 +20,21 @@ services:
       context: ./src/Jcf.QuinzePontos.Backend
       dockerfile: Dockerfile.api
     ports:
-      - "5031:8080"
+      - "${BIND_ADDRESS:?defina BIND_ADDRESS no .env}:${API_PORT:?defina API_PORT no .env}:8080"
     environment:
-      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_ENVIRONMENT: ${APP_ENVIRONMENT:?defina APP_ENVIRONMENT no .env}
       ConnectionStrings__DefaultConnection: "Host=postgres;Port=5432;Username=${DB_USER};Password=${DB_PASSWORD};Database=${DB_NAME}"
-      CorsSettings__AllowedOrigins__0: "http://localhost:3000"
-      CorsSettings__AllowedOrigins__1: "http://localhost:5173"
-      CorsSettings__AllowedOrigins__2: "http://localhost:3001"
-      Jwt__Secret: ${JWT_SECRET}
+      CorsSettings__AllowedOrigins__0: ${LANDING_URL:?defina LANDING_URL no .env}
+      CorsSettings__AllowedOrigins__1: ${DEV_SERVER_URL:?defina DEV_SERVER_URL no .env}
+      CorsSettings__AllowedOrigins__2: ${PORTAL_URL:?defina PORTAL_URL no .env}
+      Jwt__Secret: ${JWT_SECRET:?defina JWT_SECRET no .env}
+      Jwt__Issuer: ${JWT_ISSUER:?defina JWT_ISSUER no .env}
+      Jwt__Audience: ${JWT_AUDIENCE:?defina JWT_AUDIENCE no .env}
+      Jwt__ExpirationMinutes: ${JWT_EXPIRATION_MINUTES:?defina JWT_EXPIRATION_MINUTES no .env}
       AdminSeed__Email: ${ADMIN_EMAIL}
       AdminSeed__Password: ${ADMIN_PASSWORD}
       AdminSeed__FullName: ${ADMIN_FULLNAME}
-      AdminSeed__PhoneNumber: ${ADMIN_PHONE}
+      AdminSeed__PhoneNumber: ${ADMIN_PHONE:-}
     depends_on:
       postgres:
         condition: service_healthy
@@ -47,18 +50,18 @@ services:
       context: ./src/Jcf.QuinzePontos/Frontend/jcf-quinzepontos-landingpage
       dockerfile: Dockerfile
       args:
-        VITE_PORTAL_URL: "http://localhost:3001"
+        VITE_PORTAL_URL: ${PORTAL_URL:?defina PORTAL_URL no .env}
     ports:
-      - "3000:80"
+      - "${BIND_ADDRESS:?defina BIND_ADDRESS no .env}:${LANDING_PORT:?defina LANDING_PORT no .env}:80"
 
   adminportal:
     build:
       context: ./src/Jcf.QuinzePontos/Frontend/jcf-quinzepontos-portal
       dockerfile: Dockerfile
       args:
-        VITE_API_BASE_URL: "http://localhost:5031"
+        VITE_API_BASE_URL: ${API_URL:?defina API_URL no .env}
     ports:
-      - "3001:80"
+      - "${BIND_ADDRESS:?defina BIND_ADDRESS no .env}:${PORTAL_PORT:?defina PORTAL_PORT no .env}:80"
     depends_on:
       - api
 
@@ -67,10 +70,10 @@ services:
       context: ./src/Jcf.QuinzePontos.Backend
       dockerfile: Dockerfile.worker
     environment:
-      DOTNET_ENVIRONMENT: Development
+      DOTNET_ENVIRONMENT: ${APP_ENVIRONMENT:?defina APP_ENVIRONMENT no .env}
       ConnectionStrings__DefaultConnection: "Host=postgres;Port=5432;Username=${DB_USER};Password=${DB_PASSWORD};Database=${DB_NAME}"
-      APIs__LotofacilGetResultado__BaseUrl: "https://servicebus3.caixa.gov.br"
-      APIs__LotofacilGetResultado__EndPoint: "/portaldeloterias/api/lotofacil"
+      APIs__LotofacilGetResultado__BaseUrl: ${LOTOFACIL_API_BASE_URL:?defina LOTOFACIL_API_BASE_URL no .env}
+      APIs__LotofacilGetResultado__EndPoint: ${LOTOFACIL_API_ENDPOINT:?defina LOTOFACIL_API_ENDPOINT no .env}
     depends_on:
       postgres:
         condition: service_healthy

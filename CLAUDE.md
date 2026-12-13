@@ -80,7 +80,8 @@ Raw SQL lives in `Infrastructure/Data/Queries/<Entity>/SqlGet.cs` as static stri
 
 - **PostgreSQL schema**: `loto_facil`
 - **External API**: Caixa Econômica Federal — `https://servicebus3.caixa.gov.br/portaldeloterias/api/lotofacil/{numero}`
-- Connection string and API options live in `appsettings.json`; override secrets locally with `dotnet user-secrets` (the Worker project has a `UserSecretsId`)
+- With Docker, every setting comes from the root `.env` (template: `.env.example`); `docker-compose.yml` has no hardcoded values. Never commit secrets to `appsettings*.json`
+- Outside Docker, provide `ConnectionStrings:DefaultConnection` (and `Jwt:Secret` for the API) with `dotnet user-secrets`
 - CORS is configured via `AddCorsConfiguration` in the Api's `Program.cs`
 
 ## Adding a New Repository
