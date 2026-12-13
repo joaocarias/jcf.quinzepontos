@@ -51,6 +51,30 @@ namespace Jcf.QuinzePontos.Infrastructure.Data.Repositories
             }, new { Numero = numero });
         }
 
+        public async Task<IReadOnlyList<LotofacilConcurso>> GetIntervaloAsync(
+            int? numeroInicial, int? numeroFinal, DateTime? dataInicial, DateTime? dataLimite)
+        {
+            var parametros = new
+            {
+                NumeroInicial = numeroInicial,
+                NumeroFinal = numeroFinal,
+                DataInicial = dataInicial,
+                DataLimite = dataLimite
+            };
+
+            return await ExecuteQueryAsync<IReadOnlyList<LotofacilConcurso>>(SqlGet._INTERVALO_, async multi =>
+            {
+                var concursos = (await multi.ReadAsync<LotofacilConcurso>()).ToList();
+                var dezenas = (await multi.ReadAsync<LotofacilDezenas>()).ToLookup(x => x.LotofacilConcursoId);
+                var rateios = (await multi.ReadAsync<LotofacilRateio>()).ToLookup(x => x.LotofacilConcursoId);
+
+                foreach (var concurso in concursos)
+                    concurso.SetRelations(dezenas[concurso.Id].FirstOrDefault(), rateios[concurso.Id].ToList(), []);
+
+                return concursos;
+            }, parametros);
+        }
+
         public async Task<(IReadOnlyList<LotofacilConcurso> Itens, int Total)> GetListAsync(
             LotofacilConcursoFiltro filtro, int limit = 10, int start = 0)
         {

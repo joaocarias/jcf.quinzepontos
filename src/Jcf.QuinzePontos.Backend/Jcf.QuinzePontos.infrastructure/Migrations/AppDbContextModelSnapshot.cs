@@ -18,7 +18,7 @@ namespace Jcf.QuinzePontos.Infrastructure.Migrations
 #pragma warning disable 612, 618
             modelBuilder
                 .HasDefaultSchema("loto_facil")
-                .HasAnnotation("ProductVersion", "10.0.2")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -390,6 +390,94 @@ namespace Jcf.QuinzePontos.Infrastructure.Migrations
                     b.ToTable("Rateios", "loto_facil");
                 });
 
+            modelBuilder.Entity("Jcf.QuinzePontos.Domain.Entities.LotofacilSimulacao", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<int>("ConcursoFinal")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("ConcursoInicial")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Concursos11")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Concursos12")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Concursos13")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Concursos14")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Concursos15")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("ConcursosSemPremioInformado")
+                        .HasColumnType("integer");
+
+                    b.Property<long>("Cotas11")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("Cotas12")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("Cotas13")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("Cotas14")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("Cotas15")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("CreateAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("DataFinal")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("DataInicial")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.PrimitiveCollection<int[]>("Dezenas")
+                        .IsRequired()
+                        .HasColumnType("integer[]");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("TotalConcursos")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("Uid")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("UpdateAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("UsuarioId")
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("ValorGasto")
+                        .HasColumnType("numeric");
+
+                    b.Property<decimal>("ValorRecebido")
+                        .HasColumnType("numeric");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UsuarioId");
+
+                    b.ToTable("Simulacoes", "loto_facil");
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole<System.Guid>", b =>
                 {
                     b.Property<Guid>("Id")
@@ -567,6 +655,15 @@ namespace Jcf.QuinzePontos.Infrastructure.Migrations
                         .HasForeignKey("LotofacilConcursoId");
 
                     b.Navigation("LotofacilConcurso");
+                });
+
+            modelBuilder.Entity("Jcf.QuinzePontos.Domain.Entities.LotofacilSimulacao", b =>
+                {
+                    b.HasOne("Jcf.QuinzePontos.Domain.Entities.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UsuarioId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<System.Guid>", b =>

@@ -15,6 +15,7 @@ namespace Jcf.QuinzePontos.Infrastructure.Data.Contexts
         public DbSet<LotofacilRateio> Rateios => Set<LotofacilRateio>();
         public DbSet<LotofacilGanhadorUF> GanhadoresUF => Set<LotofacilGanhadorUF>();
         public DbSet<LotofacilNumeroEstatistica> NumeroEstatisticas => Set<LotofacilNumeroEstatistica>();
+        public DbSet<LotofacilSimulacao> Simulacoes => Set<LotofacilSimulacao>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -35,6 +36,16 @@ namespace Jcf.QuinzePontos.Infrastructure.Data.Contexts
                .Entity<LotofacilConcurso>()
                .Property(x => x.DataProximoConcurso)
                .HasColumnType("timestamp with time zone");
+
+            modelBuilder.Entity<LotofacilSimulacao>(builder =>
+            {
+                builder.HasIndex(x => x.UsuarioId);
+
+                builder.HasOne<ApplicationUser>()
+                    .WithMany()
+                    .HasForeignKey(x => x.UsuarioId)
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
 
             modelBuilder.Entity<ApplicationUser>(builder =>
             {

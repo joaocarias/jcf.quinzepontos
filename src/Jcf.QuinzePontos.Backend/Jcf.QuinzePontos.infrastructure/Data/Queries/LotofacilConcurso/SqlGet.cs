@@ -46,6 +46,23 @@
                                 WHERE c.""Numero"" = @Numero;
                             ";
 
+        private const string _NO_INTERVALO_ = @"
+                                WHERE (@NumeroInicial::int IS NULL OR c.""Numero"" >= @NumeroInicial::int)
+                                  AND (@NumeroFinal::int IS NULL OR c.""Numero"" <= @NumeroFinal::int)
+                                  AND (@DataInicial::timestamptz IS NULL OR c.""DataApuracao"" >= @DataInicial::timestamptz)
+                                  AND (@DataLimite::timestamptz IS NULL OR c.""DataApuracao"" < @DataLimite::timestamptz)
+                            ";
+
+        public const string _INTERVALO_ = @"
+                                SELECT c.* FROM loto_facil.""Concursos"" c" + _NO_INTERVALO_ + @";
+
+                                SELECT d.* FROM loto_facil.""Dezenas"" d
+                                JOIN loto_facil.""Concursos"" c ON c.""Id"" = d.""LotofacilConcursoId""" + _NO_INTERVALO_ + @";
+
+                                SELECT r.* FROM loto_facil.""Rateios"" r
+                                JOIN loto_facil.""Concursos"" c ON c.""Id"" = r.""LotofacilConcursoId""" + _NO_INTERVALO_ + @";
+                            ";
+
         // Os casts são necessários: o PostgreSQL não infere o tipo de um parâmetro nulo.
         private const string _FILTRO_ = @"
                                 WHERE (@Numero::int IS NULL OR ""Numero"" = @Numero::int)

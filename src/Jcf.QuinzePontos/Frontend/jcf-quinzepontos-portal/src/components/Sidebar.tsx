@@ -22,6 +22,10 @@ const NAV_GROUPS: NavGroupItem[] = [
     items: [{ label: 'Resultados', path: '/concurso/resultados' }],
   },
   {
+    label: 'Simulador',
+    items: [{ label: 'Backtest de Apostas', path: '/simulador/backtest' }],
+  },
+  {
     label: 'Configurações',
     items: [{ label: 'Usuários', path: '/configuracoes/usuarios', adminOnly: true }],
   },

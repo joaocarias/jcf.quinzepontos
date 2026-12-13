@@ -11,6 +11,8 @@ namespace Jcf.QuinzePontos.Infrastructure.DependencyInjection
             services.AddScoped<ILotofacilConcursoRepository, LotofacilConcursoRepository>();
             services.AddScoped<ILotofacilNumeroEstatisticaRepository, LotofacilNumeroEstatisticaRepository>();
 
+            services.AddScoped<ILotofacilSimulacaoRepository, LotofacilSimulacaoRepository>();
+
             return services;
         }
     }

@@ -6,6 +6,7 @@ import HomePage from './pages/HomePage'
 import UsersPage from './pages/UsersPage'
 import ConcursosPage from './pages/ConcursosPage'
 import CollectStatsPage from './pages/CollectStatsPage'
+import BacktestPage from './pages/BacktestPage'
 
 export default function App() {
   return (
@@ -21,6 +22,7 @@ export default function App() {
         >
           <Route path="/" element={<HomePage />} />
           <Route path="/concurso/resultados" element={<ConcursosPage key="resultados" titulo="Resultados" />} />
+          <Route path="/simulador/backtest" element={<BacktestPage />} />
           <Route
             path="/configuracoes/usuarios"
             element={
