@@ -33,6 +33,7 @@ const DESENHOS = {
       <path d="M3 3v5h5M12 7v5l3 2" />
     </>
   ),
+  martingale: <path d="M4 20v-2M9 20v-4M14 20v-8M19 20V4" />,
   configuracoes: (
     <>
       <path d="M4 7h10M18 7h2M4 17h2M10 17h10" />

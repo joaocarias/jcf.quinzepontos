@@ -398,6 +398,9 @@ namespace Jcf.QuinzePontos.Infrastructure.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
 
+                    b.Property<int?>("CiclosConcluidos")
+                        .HasColumnType("integer");
+
                     b.Property<int>("ConcursoFinal")
                         .HasColumnType("integer");
 
@@ -453,6 +456,15 @@ namespace Jcf.QuinzePontos.Infrastructure.Migrations
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean");
 
+                    b.Property<decimal?>("MaiorAposta")
+                        .HasColumnType("numeric");
+
+                    b.Property<int?>("MaiorSequenciaPerdas")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Tipo")
+                        .HasColumnType("integer");
+
                     b.Property<int>("TotalConcursos")
                         .HasColumnType("integer");
 
@@ -464,6 +476,9 @@ namespace Jcf.QuinzePontos.Infrastructure.Migrations
 
                     b.Property<Guid>("UsuarioId")
                         .HasColumnType("uuid");
+
+                    b.Property<decimal?>("ValorEmAberto")
+                        .HasColumnType("numeric");
 
                     b.Property<decimal>("ValorGasto")
                         .HasColumnType("numeric");

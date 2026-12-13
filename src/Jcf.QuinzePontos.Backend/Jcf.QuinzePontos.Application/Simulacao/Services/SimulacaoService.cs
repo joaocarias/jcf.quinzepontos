@@ -20,38 +20,51 @@ namespace Jcf.QuinzePontos.Application.Simulacao.Services
 
         public async Task<BacktestRespostaDTO?> BacktestAsync(BacktestRequestDTO pedido, Guid usuarioId)
         {
-            var dezenas = pedido.Dezenas!;
+            var sorteios = await GetSorteiosAsync(pedido);
+            var resultado = Backtest.Executar(pedido.Dezenas!, sorteios);
+
+            if (resultado.TotalConcursos == 0)
+                return null;
+
+            var periodo = ToPeriodo(sorteios);
+            var simulacao = new LotofacilSimulacao(usuarioId, pedido.Dezenas!, periodo, resultado);
+            await _simulacoes.CreateAsync(simulacao);
+
+            return new BacktestRespostaDTO(
+                simulacao.Id, simulacao.Dezenas, periodo.ConcursoInicial, periodo.ConcursoFinal,
+                periodo.DataInicial, periodo.DataFinal, resultado);
+        }
+
+        public async Task<MartingaleRespostaDTO?> MartingaleAsync(BacktestRequestDTO pedido, Guid usuarioId)
+        {
+            var sorteios = await GetSorteiosAsync(pedido);
+            var resultado = Martingale.Executar(pedido.Dezenas!, sorteios);
+
+            if (resultado.TotalConcursos == 0)
+                return null;
+
+            var periodo = ToPeriodo(sorteios);
+            var simulacao = new LotofacilSimulacao(usuarioId, pedido.Dezenas!, periodo, resultado);
+            await _simulacoes.CreateAsync(simulacao);
+
+            return new MartingaleRespostaDTO(
+                simulacao.Id, simulacao.Dezenas, periodo.ConcursoInicial, periodo.ConcursoFinal,
+                periodo.DataInicial, periodo.DataFinal, resultado);
+        }
+
+        private async Task<List<SorteioBacktest>> GetSorteiosAsync(BacktestRequestDTO pedido)
+        {
             var datas = LotofacilConcursoFiltro.Criar(null, pedido.DataInicial, pedido.DataFinal);
 
             var concursos = await _concursos.GetIntervaloAsync(
                 pedido.ConcursoInicial, pedido.ConcursoFinal, datas.DataInicial, datas.DataLimite);
 
-            var sorteios = concursos.Where(c => c.Dezenas != null).Select(ToSorteio).ToList();
-            var resultado = Backtest.Executar(dezenas, sorteios);
-
-            if (resultado.TotalConcursos == 0)
-                return null;
-
-            var simulacao = new LotofacilSimulacao(
-                usuarioId,
-                dezenas,
-                sorteios.Min(s => s.Numero),
-                sorteios.Max(s => s.Numero),
-                sorteios.Min(s => s.Data),
-                sorteios.Max(s => s.Data),
-                resultado);
-
-            await _simulacoes.CreateAsync(simulacao);
-
-            return new BacktestRespostaDTO(
-                simulacao.Id,
-                simulacao.Dezenas,
-                simulacao.ConcursoInicial,
-                simulacao.ConcursoFinal,
-                simulacao.DataInicial,
-                simulacao.DataFinal,
-                resultado);
+            return [.. concursos.Where(c => c.Dezenas != null).Select(ToSorteio)];
         }
+
+        private static PeriodoSimulado ToPeriodo(IReadOnlyCollection<SorteioBacktest> sorteios) => new(
+            sorteios.Min(s => s.Numero), sorteios.Max(s => s.Numero),
+            sorteios.Min(s => s.Data), sorteios.Max(s => s.Data));
 
         private static SorteioBacktest ToSorteio(Domain.Entities.LotofacilConcurso concurso)
         {

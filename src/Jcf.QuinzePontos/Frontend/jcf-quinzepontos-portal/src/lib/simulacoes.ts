@@ -26,13 +26,43 @@ export interface ConcursoPremiado {
   valorRecebido: number
 }
 
-export interface Simulacao {
+export interface SimulacaoBase {
   simulacaoId: number
   dezenas: number[]
   concursoInicial: number
   concursoFinal: number
   dataInicial: string
   dataFinal: string
+}
+
+export interface CicloMartingale {
+  ciclo: number
+  concursoInicial: number
+  concursoFinal: number
+  dataFinal: string
+  apostas: number
+  ultimaAposta: number
+  valorGasto: number
+  valorRecebido: number
+  acertos: number | null
+}
+
+export interface SimulacaoMartingale extends SimulacaoBase {
+  resultado: {
+    totalConcursos: number
+    valorGasto: number
+    valorRecebido: number
+    concursosSemPremioInformado: number
+    ciclosConcluidos: number
+    maiorSequenciaPerdas: number
+    maiorAposta: number
+    valorEmAberto: number
+    faixas: FaixaBacktest[]
+    ciclos: CicloMartingale[]
+  }
+}
+
+export interface Simulacao extends SimulacaoBase {
   resultado: {
     totalConcursos: number
     valorGasto: number
@@ -50,8 +80,18 @@ export function combinacoesDe15(marcadas: number) {
   return marcadas < 15 ? 0 : total
 }
 
-export async function simularBacktest(token: string, pedido: PedidoBacktest): Promise<{ simulacao?: Simulacao; erro?: string }> {
-  const response = await fetch(`${API_BASE_URL}/api/lotofacil/simulacoes/backtest`, {
+export interface RespostaSimulacao<T> {
+  simulacao?: T
+  erro?: string
+}
+
+export const simularBacktest = (token: string, pedido: PedidoBacktest) => simular<Simulacao>('backtest', token, pedido)
+
+export const simularMartingale = (token: string, pedido: PedidoBacktest) =>
+  simular<SimulacaoMartingale>('martingale', token, pedido)
+
+async function simular<T>(rota: string, token: string, pedido: PedidoBacktest): Promise<RespostaSimulacao<T>> {
+  const response = await fetch(`${API_BASE_URL}/api/lotofacil/simulacoes/${rota}`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
     body: JSON.stringify(pedido),
@@ -67,5 +107,5 @@ export async function simularBacktest(token: string, pedido: PedidoBacktest): Pr
 
   if (!response.ok) throw new Error(`Falha ao simular (${response.status})`)
 
-  return { simulacao: (await response.json()) as Simulacao }
+  return { simulacao: (await response.json()) as T }
 }

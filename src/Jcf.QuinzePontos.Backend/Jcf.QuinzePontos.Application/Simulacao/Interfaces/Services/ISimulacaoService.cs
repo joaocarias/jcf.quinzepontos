@@ -6,5 +6,8 @@ namespace Jcf.QuinzePontos.Application.Simulacao.Interfaces.Services
     {
         /// <summary>Executa e grava o backtest. Devolve null, sem gravar, se o período não tiver concursos.</summary>
         Task<BacktestRespostaDTO?> BacktestAsync(BacktestRequestDTO pedido, Guid usuarioId);
+
+        /// <summary>O mesmo, para o Martingale. Recebe o mesmo pedido: aposta inicial e período.</summary>
+        Task<MartingaleRespostaDTO?> MartingaleAsync(BacktestRequestDTO pedido, Guid usuarioId);
     }
 }

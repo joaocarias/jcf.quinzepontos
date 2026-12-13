@@ -18,4 +18,13 @@ namespace Jcf.QuinzePontos.Application.Simulacao.Models.DTOs
         DateTime DataInicial,
         DateTime DataFinal,
         ResultadoBacktest Resultado);
+
+    public record MartingaleRespostaDTO(
+        long SimulacaoId,
+        IReadOnlyList<int> Dezenas,
+        int ConcursoInicial,
+        int ConcursoFinal,
+        DateTime DataInicial,
+        DateTime DataFinal,
+        ResultadoMartingale Resultado);
 }

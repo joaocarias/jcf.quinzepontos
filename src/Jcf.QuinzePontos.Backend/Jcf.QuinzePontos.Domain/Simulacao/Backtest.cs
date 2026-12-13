@@ -19,6 +19,15 @@ namespace Jcf.QuinzePontos.Domain.Simulacao
         IReadOnlyList<FaixaBacktest> Faixas,
         IReadOnlyList<ConcursoPremiado> Premiados);
 
+    internal record Conferencia(decimal Custo, int Acertos, decimal Premio, int FaixasSemPremio, long[] Cotas)
+    {
+        public void SomarCotas(long[] totais)
+        {
+            for (var i = 0; i < totais.Length; i++)
+                totais[i] += Cotas[i];
+        }
+    }
+
     /// <summary>
     /// Confere uma aposta contra concursos já sorteados. Uma aposta com mais de 15 dezenas equivale a
     /// todas as combinações de 15 que ela cobre, tanto no custo quanto nos prêmios.
@@ -30,8 +39,8 @@ namespace Jcf.QuinzePontos.Domain.Simulacao
         public const int MaximoDezenas = 20;
         public const int MaiorDezena = 25;
 
-        private const int Sorteadas = 15;
-        private const int MenorAcertoPremiado = 11;
+        internal const int Sorteadas = 15;
+        internal const int MenorAcertoPremiado = 11;
 
         public static bool ApostaValida(IReadOnlyCollection<int> dezenas) =>
             dezenas.Count is >= MinimoDezenas and <= MaximoDezenas
@@ -48,7 +57,6 @@ namespace Jcf.QuinzePontos.Domain.Simulacao
                 throw new ArgumentException("Aposta inválida.", nameof(aposta));
 
             var marcadas = aposta.ToHashSet();
-            var combinacoes = Combinacoes(marcadas.Count, Sorteadas);
             var concursosPorFaixa = new int[Sorteadas + 1];
             var cotasPorFaixa = new long[Sorteadas + 1];
             var premiados = new List<ConcursoPremiado>();
@@ -58,49 +66,61 @@ namespace Jcf.QuinzePontos.Domain.Simulacao
 
             foreach (var sorteio in sorteios)
             {
-                if (!sorteio.Premios.TryGetValue(MenorAcertoPremiado, out var premioOnze) || premioOnze <= 0)
+                if (Conferir(marcadas, sorteio) is not { } conferencia)
                     continue;
 
                 total++;
-                gasto += premioOnze / 2 * combinacoes;
+                gasto += conferencia.Custo;
 
-                var acertos = sorteio.Dezenas.Count(marcadas.Contains);
-                if (acertos < MenorAcertoPremiado)
+                if (conferencia.Acertos < MenorAcertoPremiado)
                     continue;
 
-                concursosPorFaixa[acertos]++;
-                decimal doConcurso = 0;
-
-                for (var faixa = MenorAcertoPremiado; faixa <= acertos; faixa++)
-                {
-                    // Escolhe `faixa` dezenas entre as acertadas e completa as 15 com dezenas erradas.
-                    var cotas = Combinacoes(acertos, faixa) * Combinacoes(marcadas.Count - acertos, Sorteadas - faixa);
-                    if (cotas == 0)
-                        continue;
-
-                    cotasPorFaixa[faixa] += cotas;
-
-                    var premio = sorteio.Premios.GetValueOrDefault(faixa);
-                    // Faixa sem ganhador na época não tem valor de prêmio registrado.
-                    if (premio <= 0)
-                        semPremio++;
-
-                    doConcurso += cotas * premio;
-                }
-
-                recebido += doConcurso;
-                premiados.Add(new ConcursoPremiado(sorteio.Numero, sorteio.Data, acertos, doConcurso));
+                concursosPorFaixa[conferencia.Acertos]++;
+                conferencia.SomarCotas(cotasPorFaixa);
+                semPremio += conferencia.FaixasSemPremio;
+                recebido += conferencia.Premio;
+                premiados.Add(new ConcursoPremiado(sorteio.Numero, sorteio.Data, conferencia.Acertos, conferencia.Premio));
             }
 
-            var faixas = Enumerable.Range(MenorAcertoPremiado, Sorteadas - MenorAcertoPremiado + 1)
-                .Reverse()
-                .Select(f => new FaixaBacktest(f, concursosPorFaixa[f], cotasPorFaixa[f]))
-                .ToList();
-
             return new ResultadoBacktest(
-                total, gasto, recebido, semPremio, faixas,
+                total, gasto, recebido, semPremio, Faixas(concursosPorFaixa, cotasPorFaixa),
                 [.. premiados.OrderByDescending(p => p.Numero)]);
         }
+
+        /// <summary>Uma aposta (sem repetição) contra um concurso. Null quando o concurso fica de fora.</summary>
+        internal static Conferencia? Conferir(HashSet<int> marcadas, SorteioBacktest sorteio)
+        {
+            if (!sorteio.Premios.TryGetValue(MenorAcertoPremiado, out var premioOnze) || premioOnze <= 0)
+                return null;
+
+            var custo = premioOnze / 2 * Combinacoes(marcadas.Count, Sorteadas);
+            var acertos = sorteio.Dezenas.Count(marcadas.Contains);
+            var cotas = new long[Sorteadas + 1];
+            var semPremio = 0;
+            decimal recebido = 0;
+
+            for (var faixa = MenorAcertoPremiado; faixa <= acertos; faixa++)
+            {
+                // Escolhe `faixa` dezenas entre as acertadas e completa as 15 com dezenas erradas.
+                cotas[faixa] = Combinacoes(acertos, faixa) * Combinacoes(marcadas.Count - acertos, Sorteadas - faixa);
+                if (cotas[faixa] == 0)
+                    continue;
+
+                var premio = sorteio.Premios.GetValueOrDefault(faixa);
+                // Faixa sem ganhador na época não tem valor de prêmio registrado.
+                if (premio <= 0)
+                    semPremio++;
+
+                recebido += cotas[faixa] * premio;
+            }
+
+            return new Conferencia(custo, acertos, recebido, semPremio, cotas);
+        }
+
+        internal static List<FaixaBacktest> Faixas(int[] concursos, long[] cotas) =>
+            [.. Enumerable.Range(MenorAcertoPremiado, Sorteadas - MenorAcertoPremiado + 1)
+                .Reverse()
+                .Select(f => new FaixaBacktest(f, concursos[f], cotas[f]))];
 
         public static long Combinacoes(int n, int k)
         {

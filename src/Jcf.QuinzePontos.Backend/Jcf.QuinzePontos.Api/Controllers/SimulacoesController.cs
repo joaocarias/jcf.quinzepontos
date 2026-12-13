@@ -20,7 +20,15 @@ namespace Jcf.QuinzePontos.Api.Controllers
         }
 
         [HttpPost("backtest")]
-        public async Task<IActionResult> Backtest([FromBody] BacktestRequestDTO pedido)
+        public Task<IActionResult> Backtest([FromBody] BacktestRequestDTO pedido) =>
+            Simular(pedido, _service.BacktestAsync);
+
+        [HttpPost("martingale")]
+        public Task<IActionResult> Martingale([FromBody] BacktestRequestDTO pedido) =>
+            Simular(pedido, _service.MartingaleAsync);
+
+        private async Task<IActionResult> Simular<T>(BacktestRequestDTO pedido, Func<BacktestRequestDTO, Guid, Task<T?>> executar)
+            where T : class
         {
             if (!Guid.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var usuarioId))
                 return Unauthorized();
@@ -34,9 +42,15 @@ namespace Jcf.QuinzePontos.Api.Controllers
             if (pedido.DataInicial > pedido.DataFinal)
                 return Erro("A data inicial deve ser anterior ou igual à data final.");
 
-            var resposta = await _service.BacktestAsync(pedido, usuarioId);
-
-            return resposta == null ? Erro("Nenhum concurso coletado nesse período.") : Ok(resposta);
+            try
+            {
+                var resposta = await executar(pedido, usuarioId);
+                return resposta == null ? Erro("Nenhum concurso coletado nesse período.") : Ok(resposta);
+            }
+            catch (Domain.Simulacao.LimiteDePerdasException erro)
+            {
+                return Erro(erro.Message);
+            }
         }
 
         private BadRequestObjectResult Erro(string mensagem) => BadRequest(new { errors = new[] { mensagem } });
