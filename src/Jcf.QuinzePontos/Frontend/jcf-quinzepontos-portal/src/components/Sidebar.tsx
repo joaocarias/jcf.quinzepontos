@@ -31,6 +31,7 @@ const NAV_GROUPS: NavGroupItem[] = [
     items: [
       { label: 'Backtest de Apostas', path: '/simulador/backtest', icone: 'backtest' },
       { label: 'Martingale', path: '/simulador/martingale', icone: 'martingale' },
+      { label: 'Estatísticas', path: '/simulador/estatisticas', icone: 'comparativo' },
     ],
   },
   {

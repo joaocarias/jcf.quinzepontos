@@ -19,6 +19,16 @@ namespace Jcf.QuinzePontos.Api.Controllers
             _service = service;
         }
 
+        /// <summary>Simulações salvas do usuário logado.</summary>
+        [HttpGet]
+        public async Task<IActionResult> Listar()
+        {
+            if (!Guid.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var usuarioId))
+                return Unauthorized();
+
+            return Ok(await _service.ListarAsync(usuarioId));
+        }
+
         [HttpPost("backtest")]
         public Task<IActionResult> Backtest([FromBody] BacktestRequestDTO pedido) =>
             Simular(pedido, _service.BacktestAsync);

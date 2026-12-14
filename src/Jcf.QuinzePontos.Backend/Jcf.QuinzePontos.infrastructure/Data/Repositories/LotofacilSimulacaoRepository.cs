@@ -1,6 +1,7 @@
 using Jcf.QuinzePontos.Domain.Entities;
 using Jcf.QuinzePontos.Domain.Interfaces.Repositories;
 using Jcf.QuinzePontos.Infrastructure.Data.Contexts;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
 namespace Jcf.QuinzePontos.Infrastructure.Data.Repositories
@@ -12,5 +13,11 @@ namespace Jcf.QuinzePontos.Infrastructure.Data.Repositories
         {
 
         }
+
+        public Task<List<LotofacilSimulacao>> GetByUsuarioAsync(Guid usuarioId) =>
+            _dbSet.AsNoTracking()
+                .Where(s => s.UsuarioId == usuarioId)
+                .OrderByDescending(s => s.Id)
+                .ToListAsync();
     }
 }

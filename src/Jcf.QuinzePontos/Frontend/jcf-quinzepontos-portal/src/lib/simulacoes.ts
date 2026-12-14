@@ -109,3 +109,35 @@ async function simular<T>(rota: string, token: string, pedido: PedidoBacktest): 
 
   return { simulacao: (await response.json()) as T }
 }
+
+export type TipoSimulacao = 'Backtest' | 'Martingale'
+
+/** Uma simulação salva. No Martingale, "premiados" conta ciclos encerrados. */
+export interface SimulacaoResumo {
+  id: number
+  tipo: TipoSimulacao
+  criadaEm: string
+  dezenas: number[]
+  concursoInicial: number
+  concursoFinal: number
+  totalConcursos: number
+  valorGasto: number
+  valorRecebido: number
+  premiados: number
+  maiorFaixa: number | null
+  ciclosConcluidos: number | null
+  maiorSequenciaPerdas: number | null
+  maiorAposta: number | null
+}
+
+export async function listarSimulacoes(token: string, signal?: AbortSignal): Promise<SimulacaoResumo[]> {
+  const response = await fetch(`${API_BASE_URL}/api/lotofacil/simulacoes`, {
+    headers: { Authorization: `Bearer ${token}` },
+    signal,
+  })
+
+  if (response.status === 401) throw new SessaoExpiradaError()
+  if (!response.ok) throw new Error(`Falha ao listar as simulações (${response.status})`)
+
+  return (await response.json()) as SimulacaoResumo[]
+}

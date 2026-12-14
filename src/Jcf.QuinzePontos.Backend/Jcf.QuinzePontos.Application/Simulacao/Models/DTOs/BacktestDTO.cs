@@ -19,6 +19,23 @@ namespace Jcf.QuinzePontos.Application.Simulacao.Models.DTOs
         DateTime DataFinal,
         ResultadoBacktest Resultado);
 
+    /// <summary>Uma simulação salva, sem o detalhe por concurso ou ciclo. Os campos do Martingale vêm nulos no Backtest.</summary>
+    public record SimulacaoResumoDTO(
+        long Id,
+        string Tipo,
+        DateTime CriadaEm,
+        IReadOnlyList<int> Dezenas,
+        int ConcursoInicial,
+        int ConcursoFinal,
+        int TotalConcursos,
+        decimal ValorGasto,
+        decimal ValorRecebido,
+        int Premiados,
+        int? MaiorFaixa,
+        int? CiclosConcluidos,
+        int? MaiorSequenciaPerdas,
+        decimal? MaiorAposta);
+
     public record MartingaleRespostaDTO(
         long SimulacaoId,
         IReadOnlyList<int> Dezenas,

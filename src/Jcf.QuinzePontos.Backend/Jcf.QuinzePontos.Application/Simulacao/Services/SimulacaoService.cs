@@ -52,6 +52,25 @@ namespace Jcf.QuinzePontos.Application.Simulacao.Services
                 periodo.DataInicial, periodo.DataFinal, resultado);
         }
 
+        public async Task<List<SimulacaoResumoDTO>> ListarAsync(Guid usuarioId)
+        {
+            var simulacoes = await _simulacoes.GetByUsuarioAsync(usuarioId);
+            return [.. simulacoes.Select(ToResumo)];
+        }
+
+        private static SimulacaoResumoDTO ToResumo(LotofacilSimulacao s)
+        {
+            // No Backtest conta concursos premiados; no Martingale, ciclos encerrados.
+            (int Acertos, int Vezes)[] faixas =
+                [(15, s.Concursos15), (14, s.Concursos14), (13, s.Concursos13), (12, s.Concursos12), (11, s.Concursos11)];
+
+            int? maiorFaixa = faixas.Where(f => f.Vezes > 0).Select(f => (int?)f.Acertos).FirstOrDefault();
+
+            return new SimulacaoResumoDTO(
+                s.Id, s.Tipo.ToString(), s.CreateAt, s.Dezenas, s.ConcursoInicial, s.ConcursoFinal, s.TotalConcursos,
+                s.ValorGasto, s.ValorRecebido, faixas.Sum(f => f.Vezes), maiorFaixa, s.CiclosConcluidos, s.MaiorSequenciaPerdas, s.MaiorAposta);
+        }
+
         private async Task<List<SorteioBacktest>> GetSorteiosAsync(BacktestRequestDTO pedido)
         {
             var datas = LotofacilConcursoFiltro.Criar(null, pedido.DataInicial, pedido.DataFinal);
